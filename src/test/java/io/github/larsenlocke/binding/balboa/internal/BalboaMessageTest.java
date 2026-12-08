@@ -215,6 +215,21 @@ public class BalboaMessageTest {
         }
 
         @Test
+        void zeroAndUnknownTemperaturesAreNotUsable() {
+            // All zero, as seen after a reconnect: would otherwise show as 0 degrees Fahrenheit
+            StatusUpdateMessage zero = decode(statusUpdate(34), StatusUpdateMessage.class);
+            assertFalse(zero.hasTemperature(false));
+            assertFalse(zero.hasTemperature(true));
+
+            StatusUpdateMessage unknown = decode(statusUpdate(34, 7, 0xff, 14, 0x01), StatusUpdateMessage.class);
+            assertFalse(unknown.hasTemperature(false));
+
+            StatusUpdateMessage valid = decode(celsius, StatusUpdateMessage.class);
+            assertTrue(valid.hasTemperature(false));
+            assertTrue(valid.hasTemperature(true));
+        }
+
+        @Test
         void states() {
             StatusUpdateMessage status = decode(celsius, StatusUpdateMessage.class);
             assertEquals(1, status.getReadyState());

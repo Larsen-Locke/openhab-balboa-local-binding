@@ -673,6 +673,17 @@ public class BalboaMessage {
         }
 
         /**
+         * Tell whether the unit reported a usable temperature. It sends 0xFF (casts to a negative number) if the
+         * measurement is unreliable, and has been seen to report 0 right after a reconnect.
+         *
+         * @param target Set true to check the target temperature, otherwise the current temperature.
+         * @return true if the reported temperature is usable.
+         */
+        public boolean hasTemperature(boolean target) {
+            return getTemperature(target) > 0;
+        }
+
+        /**
          * Get the spa state (0x00 running, 0x01 initializing, 0x05 hold mode, 0x14 A/B temps on, 0x17 test mode)
          */
         public int getSpaState() {

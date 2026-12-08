@@ -1337,7 +1337,7 @@ public class BalboaHandler extends BaseThingHandler implements Handler {
                 if (rangeChanged) {
                     double desired = temperatureHighRange ? desiredHighTarget : desiredLowTarget;
                     double rawState = status.getTemperature(true);
-                    if (!Double.isNaN(desired) && rawState >= 0 && Math.abs(desired - rawState) > 0.4) {
+                    if (!Double.isNaN(desired) && status.hasTemperature(true) && Math.abs(desired - rawState) > 0.4) {
                         sendTargetTemperature(desired, temperatureHighRange);
                     }
                 }
@@ -1397,9 +1397,8 @@ public class BalboaHandler extends BaseThingHandler implements Handler {
             if (message instanceof BalboaMessage.StatusUpdateMessage) {
                 // Get the raw state
                 double rawState = ((BalboaMessage.StatusUpdateMessage) message).getTemperature(isTarget);
-                // The unit reports negative numbers if the temperature measurement is unreliable (0xFF which casts to
-                // -1.0 double). We discard these altogether.
-                if (rawState < 0) {
+                // Discard unreliable readings altogether, see StatusUpdateMessage.hasTemperature.
+                if (!((BalboaMessage.StatusUpdateMessage) message).hasTemperature(isTarget)) {
                     return;
                 }
                 // Set the proper unit of the value. Get the scale from the message, not the handlers state, since
@@ -1894,8 +1893,8 @@ public class BalboaHandler extends BaseThingHandler implements Handler {
                 BalboaMessage.StatusUpdateMessage status = (BalboaMessage.StatusUpdateMessage) message;
                 boolean active = status.getItem(ItemType.TEMPERATURE_RANGE, 0) != 0x00;
                 double rawState = status.getTemperature(true);
-                // The unit reports negative numbers (0xFF, casts to -1.0) if the reading is unreliable - discard.
-                if (active == highRange && rawState >= 0) {
+                // Discard unreliable readings, see StatusUpdateMessage.hasTemperature.
+                if (active == highRange && status.hasTemperature(true)) {
                     if (highRange) {
                         desiredHighTarget = rawState;
                     } else {
